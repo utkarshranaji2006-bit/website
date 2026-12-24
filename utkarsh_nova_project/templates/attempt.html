@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Attempt • {{ test.title }}{% endblock %}{% block crumb %}Mock test{% endblock %}
+{% block content %}
+<div class="exam-top"><div><span class="eyebrow">{{ test.exam }} / LIVE PRACTICE</span><h1>{{ test.title }}</h1><p>Answer each question. You can review and change responses before submitting.</p></div><div class="timer-card"><small>TIME LEFT</small><strong id="timer" data-minutes="{{ test.duration }}">{{ "%02d"|format(test.duration) }}:00</strong></div></div>
+<form method="post" id="examForm"><div class="exam-layout"><section class="panel question-panel"><div class="question-header"><span id="questionCounter">Question 1 of {{ questions|length }}</span><span class="marking">+1 correct · −0.25 incorrect</span></div>
+{% for q in questions %}{% set qi = loop.index0 %}<div class="question-block {% if not loop.first %}hidden{% endif %}" data-question="{{ qi }}"><h2><span>Q{{ loop.index }}.</span> {{ q[0] }}</h2><div class="options">{% for option in q[1] %}<label class="option"><input type="radio" name="q{{ qi }}" value="{{ loop.index0 }}" class="answer-input"><span class="option-letter">{{ 'ABCD'[loop.index0] }}</span><span>{{ option }}</span></label>{% endfor %}</div></div>{% endfor %}
+<div class="question-nav"><button type="button" class="btn btn-outline" id="prevBtn">← Previous</button><button type="button" class="btn btn-primary" id="nextBtn">Save & Next →</button></div></section>
+<aside class="panel palette-panel"><h3>Question palette</h3><div class="palette-legend"><span><i class="legend-dot answered"></i> Answered</span><span><i class="legend-dot"></i> Not answered</span></div><div class="palette-grid">{% for q in questions %}<button type="button" class="palette-btn {% if loop.first %}current{% endif %}" data-goto="{{ loop.index0 }}">{{ loop.index }}</button>{% endfor %}</div><div class="palette-summary"><span>Answered</span><b id="answeredCount">0 / {{ questions|length }}</b></div><button type="button" class="btn btn-danger btn-wide" id="submitBtn">Submit test</button><small class="muted">Your answers are saved in this form until submission.</small></aside></div></form>
+<div class="confirm-overlay hidden" id="confirmOverlay"><div class="confirm-card"><button class="modal-x" id="cancelSubmit">×</button><div class="modal-icon">✓</div><h2>Submit your test?</h2><p id="submitSummary">You can review your answers before final submission.</p><button class="btn btn-primary btn-wide" id="confirmSubmit">Yes, submit test</button></div></div>
+{% endblock %}
+{% block scripts %}<script>
+(function(){
+const blocks=[...document.querySelectorAll('.question-block')], buttons=[...document.querySelectorAll('.palette-btn')], form=document.getElementById('examForm');
+if(!form)return; let current=0, remaining=Number(document.getElementById('timer').dataset.minutes)*60;
+function show(i){current=Math.max(0,Math.min(blocks.length-1,i));blocks.forEach((b,n)=>b.classList.toggle('hidden',n!==current));buttons.forEach((b,n)=>b.classList.toggle('current',n===current));document.getElementById('questionCounter').textContent=`Question ${current+1} of ${blocks.length}`;document.getElementById('prevBtn').disabled=current===0;document.getElementById('nextBtn').textContent=current===blocks.length-1?'Review answers →':'Save & Next →';}
+function update(){let count=0;blocks.forEach((b,i)=>{const checked=b.querySelector('input:checked');buttons[i].classList.toggle('answered',!!checked);if(checked)count++;});document.getElementById('answeredCount').textContent=`${count} / ${blocks.length}`;return count;}
+blocks.forEach((b,i)=>b.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',update)));
+buttons.forEach(b=>b.addEventListener('click',()=>show(Number(b.dataset.goto))));
+document.getElementById('prevBtn').onclick=()=>show(current-1);
+document.getElementById('nextBtn').onclick=()=>show(current+1);
+function submit(){document.getElementById('submitSummary').textContent=`You have answered ${update()} out of ${blocks.length} questions. Submit your responses now?`;document.getElementById('confirmOverlay').classList.remove('hidden');}
+document.getElementById('submitBtn').onclick=submit;document.getElementById('cancelSubmit').onclick=()=>document.getElementById('confirmOverlay').classList.add('hidden');
+document.getElementById('confirmSubmit').onclick=()=>form.submit();
+show(0);update();
+const timer=document.getElementById('timer');function tick(){if(remaining<=0){form.submit();return;}let m=Math.floor(remaining/60),s=remaining%60;timer.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(remaining<=60)timer.classList.add('urgent');remaining--;}tick();setInterval(tick,1000);
+})();
+</script>{% endblock %}

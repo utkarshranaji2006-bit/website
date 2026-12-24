@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ 'Create account' if mode=='signup' else 'Login' }} • Utkarsh Nova{% endblock %}
+{% block auth_content %}
+<div class="auth-page"><div class="auth-decoration"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="auth-brand"><span class="brand-mark">U</span> <span>Utkarsh <span class="brand-accent">Nova</span></span></div><div class="auth-copy"><span class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span><h1>Small steps.<br><em>Big results.</em></h1><p>A focused space to prepare smarter, practise consistently and track your progress.</p><div class="auth-proof"><span>✓ Structured mock tests</span><span>✓ Performance insights</span><span>✓ Learn at your pace</span></div></div><div class="auth-foot">UTKARSH NOVA • EXAM PREPARATION PLATFORM</div></div>
+<div class="auth-panel"><div class="auth-form-wrap"><div class="mobile-brand">UTKARSH NOVA</div><span class="eyebrow">WELCOME {{ 'ABOARD' if mode=='signup' else 'BACK' }}</span><h2>{{ 'Create your account' if mode=='signup' else 'Welcome back' }}</h2><p class="muted">{{ 'Set up your student account to get started.' if mode=='signup' else 'Sign in to continue your preparation.' }}</p>
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+<form method="post" class="form-stack">
+{% if mode=='signup' %}<label>Full name<input name="name" placeholder="Your name" required></label>{% endif %}
+<label>Email address<input type="email" name="email" placeholder="you@example.com" required></label>
+<label>Password<input type="password" name="password" placeholder="At least 6 characters" required minlength="6"></label>
+{% if mode=='signup' %}<label>Referral code <small>(optional)</small><input name="referral" placeholder="Enter referral code"></label>{% endif %}
+<button class="btn btn-primary btn-wide">{{ 'Create account' if mode=='signup' else 'Sign in to dashboard' }} <span>→</span></button></form>
+<p class="auth-switch">{{ "Already have an account?" if mode=='signup' else "New to Utkarsh Nova?" }} <a href="{{ url_for('login' if mode=='signup' else 'signup') }}">{{ 'Login' if mode=='signup' else 'Create account' }}</a></p>
+</div></div></div>
+{% endblock %}

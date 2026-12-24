@@ -1,0 +1,9 @@
+{% extends 'admin/_layout.html' %}{% block admin_title %}{{ 'Edit test' if test else 'Create test' }}{% endblock %}{% block admin_content %}
+<form method="post" class="panel form-stack"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="form-row"><label>Test title<input name="title" required value="{{ form.title or '' }}" placeholder="NIMCET 2027 Mock Test 01"></label><label>Exam / Subject<input name="exam" required value="{{ form.exam or '' }}" placeholder="NIMCET"></label></div>
+<label>Description<textarea name="description" rows="2">{{ form.description or '' }}</textarea></label>
+<div class="form-row"><label>Duration (minutes)<input type="number" min="1" name="duration" required value="{{ form.duration or 20 }}"></label><label>Price (₹)<input type="number" min="0" name="price" required value="{{ form.price or 0 }}"></label></div>
+<div class="form-row"><label>Validity<input name="validity" value="{{ form.validity or 'Lifetime' }}"></label><label>Category<input name="category" value="{{ form.category or 'Mock Test' }}"></label></div>
+<label>Questions (JSON)<small>Har question ka format: ["Question", ["Option A", "Option B", "Option C", "Option D"], correct_option_index]. Index 0=A, 1=B, 2=C, 3=D.</small><textarea name="questions_json" id="bulk" rows="16" required spellcheck="false">{{ form.questions_json or '[]' }}</textarea></label>
+<label class="check"><input type="checkbox" name="published" value="1" {% if form.published %}checked{% endif %}> Publish this test for students</label>
+<div class="row-actions"><button class="btn btn-primary">Save test</button><a class="btn btn-light" href="{{ url_for('admin.tests') }}">Cancel</a></div></form>{% endblock %}

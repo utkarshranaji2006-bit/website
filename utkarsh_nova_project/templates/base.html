@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Utkarsh Nova{% endblock %}</title>
+<script>(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body>
+{% if current_user %}
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">U</span><span>Utkarsh <span class="brand-accent">Nova</span><small>LEARN • PRACTISE • ACHIEVE</small></span></a>
+<div class="side-label">WORKSPACE</div>
+<nav>
+<a class="{{ 'active' if request.endpoint=='dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span>▦</span> Dashboard</a>
+<a class="{{ 'active' if request.endpoint=='my_tests' else '' }}" href="{{ url_for('my_tests') }}"><span>◷</span> My Tests</a>
+<a class="{{ 'active' if request.endpoint in ['all_tests','test_detail'] else '' }}" href="{{ url_for('all_tests') }}"><span>▤</span> All Tests</a>
+</nav>
+<div class="side-label">YOUR ACCOUNT</div>
+<nav>
+<a href="{{ url_for('contact') }}"><span>✉</span> Contact Us</a>
+<a href="{{ url_for('community') }}"><span>◉</span> Join Community</a>
+<a class="{{ 'active' if request.endpoint=='profile' else '' }}" href="{{ url_for('profile') }}"><span>♙</span> Profile</a>
+<a class="{{ 'active' if request.endpoint=='refer' else '' }}" href="{{ url_for('refer') }}"><span>♧</span> Refer & Earn</a>
+{% if current_user.is_admin %}<a class="{{ 'active' if request.blueprint=='admin' else '' }}" href="{{ url_for('admin.overview') }}"><span>⚙</span> Admin Panel</a>{% endif %}
+</nav>
+<div class="sidebar-bottom"><div class="mini-user"><div class="avatar">{{ current_user.name[:1]|upper }}</div><div><b>{{ current_user.name }}</b><small>{{ 'Administrator' if current_user.is_admin else 'Student account' }}</small></div></div><a class="logout" href="{{ url_for('logout') }}">↪ Logout</a></div>
+</aside>
+<main class="main-area"><header class="topbar"><button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><div class="breadcrumb">Workspace <span>/</span> {% block crumb %}Dashboard{% endblock %}</div><div class="top-actions"><button type="button" class="theme-toggle" aria-label="Day/night theme badlein" title="Day / Night theme"><span class="to-dark">☾</span><span class="to-light">☀</span></button><span class="top-pill">✦ Aspirant</span><span class="top-avatar">{{ current_user.name[:1]|upper }}</span></div></header>
+<div class="page-wrap">
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}<button onclick="this.parentElement.remove()">×</button></div>{% endfor %}{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</div></main></div>
+{% else %}<button type="button" class="theme-toggle floating" aria-label="Day/night theme badlein" title="Day / Night theme"><span class="to-dark">☾</span><span class="to-light">☀</span></button>{% block auth_content %}{% endblock %}{% endif %}
+<script src="{{ url_for('static',filename='app.js') }}"></script>{% block scripts %}{% endblock %}
+</body></html>
