@@ -86,7 +86,7 @@ def init_db():
             con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
     # Administrator account (ADMIN_PASSWORD env var overrides the built-in password hash)
     email = "utkarshranaji2006@gmail.com"
-    env = os.environ.get("ADMIN_PASSWORD")
+    env = os.environ.get("lucifer@321")
     pw = generate_password_hash(env) if env else "pbkdf2:sha256:1000000$hTxwLnbjxR7E9pZH$109b331ca9d95ee0dee0c36e03fabbf63a745e3c0d01ea0baf738b9d8477ce3a"
     find = "SELECT id, is_admin FROM users WHERE lower(email)=?"
     admin = con.execute(find, (email,)).fetchone()
